@@ -1,6 +1,7 @@
-const V="poslab-v46";
-const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png"];
+const V="poslab-v47";
+const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png","./back.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS.map(a=>new Request(a,{cache:"reload"})))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n.startsWith("poslab-")).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
+function inj(res,req){if(!res||!res.ok||req.mode!=="navigate")return res;var ct=res.headers.get("content-type")||"";if(ct.indexOf("text/html")<0)return res;return res.text().then(function(t){if(t.indexOf("back.js")<0){var g='<script src="back.js" defer></'+'script>',i=t.lastIndexOf("</body>");t=i<0?t+g:t.slice(0,i)+g+t.slice(i)}return new Response(t,{status:res.status,statusText:res.statusText,headers:{"content-type":ct}})})}
 self.addEventListener("fetch",e=>{ if(e.request.method!=="GET") return; const u=new URL(e.request.url); if(u.origin!==location.origin) return;
- e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{ if(res&&res.ok){ const cp=res.clone(); caches.open(V).then(c=>c.put(e.request,cp)); } return res; }).catch(()=>e.request.mode==="navigate"?caches.match("./index.html"):Response.error())));});
+ e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{ if(res&&res.ok){ const cp=res.clone(); caches.open(V).then(c=>c.put(e.request,cp)); } return res; }).catch(()=>e.request.mode==="navigate"?caches.match("./index.html"):Response.error())).then(res=>inj(res,e.request)));});
